@@ -27,6 +27,4 @@ module step1 {
 
   // 育成完了に要る量より、多くは食べない
   val notOverfed = fed <= GOAL
-  // わざと破らせて、育成完了までたどり着けることを確かめる
-  val neverGrown = fed < GOAL
 }

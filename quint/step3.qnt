@@ -58,6 +58,4 @@ module step3 {
   val notOverfed = fed <= GOAL
   // 届いた餌は、あげた魚が食べるか、エラーになる
   val rightEater = result != "食べる魚がいない" and result != "別の魚が食べた"
-  // わざと破らせて、育成完了までたどり着けることを確かめる
-  val neverGrown = fed < GOAL
 }

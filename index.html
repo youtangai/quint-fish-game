@@ -63,8 +63,8 @@ li.new{font-weight:700;color:var(--ok)}
 <script>
 // ---- ゲームの決まり（Quint のモデルと同じ） ----
 const GOAL=20, NAMES=['','キンギョ','メダカ','グッピー'];
-const SPECS=['1','2','3','4'];
-const delayed=s=>s!=='1';
+const SPECS=['1','2','3','4','5'];
+const delayed=s=>s>='3';
 const num=s=>parseInt(s,10);
 const fresh=spec=>({spec,fish:0,no:0,fed:0,grown:null,inbox:[],hole:null,error:null,seq:0,log:[]});
 const who=(f,no)=>`${NAMES[f]}（${no}匹め）`;
@@ -84,28 +84,29 @@ function feed(g,n){if(!canFeed(g))return;g.error=null;
   g.inbox.push({id:++g.seq,fish:g.fish,no:g.no,n});say(g,`${who(g.fish,g.no)}に餌を${n}つあげた（まだ届いていない）`)}
 function receive(g,id){const i=g.inbox.findIndex(r=>r.id===id);if(i<0)return;const [r]=g.inbox.splice(i,1);g.error=null;
   const none=g.fish===0,other=!none&&r.no!==g.no;
-  if((none&&g.spec!=='2')||(other&&g.spec==='4')){g.error=none?'お魚が選ばれていません':'餌をあげたお魚は、もういません';say(g,`エラー：${g.error}（餌${r.n}つは失われた）`);return}
+  if((none&&g.spec!=='3')||(other&&g.spec==='5')){g.error=none?'お魚が選ばれていません':'餌をあげたお魚は、もういません';say(g,`エラー：${g.error}（餌${r.n}つは失われた）`);return}
   if(none){g.hole='nobody';say(g,`${who(r.fish,r.no)}にあげた餌${r.n}つが届いたのに、食べるお魚がいない`,true);return}
   eat(g,r.n,r)}
 // 穴を起こす手順。cN: N番を選ぶ、fN: 餌をN個あげる、r: いちばん古い餌を届ける
 const G18='f3 f3 f3 f3 f3 f3',D18='f3 r f3 r f3 r f3 r f3 r f3 r';
-const DEMO={'1':`c1 ${G18} f3`,'2':`c1 ${D18} f2 f3 r r`,'3':`c1 ${D18} f2 f3 r c2 r`,'4':`c1 ${D18} f2 f3 r c2 r`};
+const DEMO={'1':`c1 ${G18} f3`,'2':`c1 ${G18} f3`,'3':`c1 ${D18} f2 f3 r r`,'4':`c1 ${D18} f2 f3 r c2 r`,'5':`c1 ${D18} f2 f3 r c2 r`};
 function play(g,op){const n=+op[1];if(op[0]==='c')choose(g,n);else if(op[0]==='f')feed(g,n);else if(g.inbox[0])receive(g,g.inbox[0].id)}
 if(typeof module!=='undefined')module.exports={fresh,choose,feed,receive,play,canChoose,canFeed,DEMO,SPECS,GOAL};
 
 // ---- 画面 ----
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
-const LABEL={'1':'仕様1','2':'仕様2','3':'仕様3','4':'仕様4（完成）'};
+const LABEL={'1':'仕様1','2':'仕様2','3':'仕様3','4':'仕様4','5':'仕様5（完成）'};
 const HOLE={over:['必要な量より多く食べてしまった','餌が余ったときにどうするかを、仕様に書いていませんでした。'],
  nobody:['届いた餌を食べるお魚がいない','餌が届く前に、選択画面に移っていました。'],
  wrong:['前の個体にあげた餌を、別の個体が食べてしまった','餌が届く前に、次のお魚を選んでいました。お魚は選ばれているので、エラーになりません。']};
-const HINT={'1':'餌をあげ続けて、育成完了の近くで3つあげてみてください。','2':'餌が1つ届かないうちに育成完了させ、そのあとで残りの餌を届けてみてください。',
- '3':'餌が1つ届かないうちに育成完了させ、次のお魚を選んでから、残りの餌を届けてみてください。','4':'仕様3と同じことをしても、遅れて届いた餌はエラーになります。'};
+const HINT={'1':'餌をあげ続けて、育成完了の近くで3つあげてみてください。','2':'仕様1と同じことをしても、20を超えて食べません。','3':'餌が1つ届かないうちに育成完了させ、そのあとで残りの餌を届けてみてください。',
+ '4':'餌が1つ届かないうちに育成完了させ、次のお魚を選んでから、残りの餌を届けてみてください。','5':'仕様4と同じことをしても、遅れて届いた餌はエラーになります。'};
 function rules(s){const n=num(s),r=[['3種類から1匹選ぶ。毎回、新しい個体として登場する。',1],['餌は1回に3つまであげられる。',1],[`餌を${GOAL}食べると、育成完了。すぐ選択画面に移る。`,1],['同じ種類を何度選んでもよい。',1]];
- if(n>=2)r.push(['食べるのは、育成完了まで。余った餌は失われる。',2],['餌は、少し遅れて届く。',2]);
- if(n>=3)r.push(['届いたときにお魚が選ばれていなければ、エラーにする。',3]);
- if(n>=4)r.push(['餌には「何匹めか」を付けて送る。あげたお魚がもういなければ、エラーにする。',4]);
+ if(n>=2)r.push(['食べるのは、育成完了まで。余った餌は失われる。',2]);
+ if(n>=3)r.push(['餌は、少し遅れて届く。',3]);
+ if(n>=4)r.push(['届いたときにお魚が選ばれていなければ、エラーにする。',4]);
+ if(n>=5)r.push(['餌には「何匹めか」を付けて送る。あげたお魚がもういなければ、エラーにする。',5]);
  return r.map(([t,k])=>`<li class="${k===n&&n>1?'new':''}">${t}</li>`).join('')}
 const COL=['','#ee7a3c','#7f93a6','#2f9fc4'],TAIL=['','#f7b267','#b9c6d1','#f06fa6'];
 function svg(m,fed,size){const over=fed>GOAL,grown=fed>=GOAL,c=COL[m],t=TAIL[m];
@@ -119,8 +120,8 @@ function demo(){stop();g=fresh(g.spec);playing=true;const ops=DEMO[g.spec].split
  const tick=()=>{play(g,ops[i++]);if(i>=ops.length)playing=false;draw();if(playing)timer=setTimeout(tick,i>=ops.length-4?1300:350)};draw();timer=setTimeout(tick,500)}
 function draw(){
  $('tabs').innerHTML=SPECS.map(s=>`<button data-spec="${s}" aria-pressed="${s===g.spec}">${LABEL[s]}</button>`).join('');
- const h=HOLE[g.hole],done=g.spec==='4'&&!playing&&g.log[0]&&/^エラー：餌を/.test(g.log[0].t);
- $('banner').innerHTML=h?`<div class="banner hole">穴が見つかりました：${h[0]}<span>${h[1]}</span></div>`:done?'<div class="banner ok">穴は起きませんでした<span>遅れて届いた餌は、別のお魚に食べられず、エラーになりました。</span></div>':`<div class="banner" style="background:#eef0fb;font-weight:400">${HINT[g.spec]}</div>`;
+ const h=HOLE[g.hole],ok=playing||!g.log[0]?null:g.spec==='5'&&/^エラー：餌を/.test(g.log[0].t)?'遅れて届いた餌は、別のお魚に食べられず、エラーになりました。':g.spec==='2'&&g.grown?'20ちょうどで育成完了しました。余った餌があれば、食べずに失われます。':null;
+ $('banner').innerHTML=h?`<div class="banner hole">穴が見つかりました：${h[0]}<span>${h[1]}</span></div>`:ok?`<div class="banner ok">穴は起きませんでした<span>${ok}</span></div>`:`<div class="banner" style="background:#eef0fb;font-weight:400">${HINT[g.spec]}</div>`;
  if(g.error)$('banner').innerHTML+=`<div class="banner err">エラー：${g.error}</div>`;
  const end=!!g.hole||playing;
  $('stage').innerHTML=g.fish?`<div>${svg(g.fish,g.fed,96+Math.min(g.fed,GOAL+2)*5)}<strong>${who(g.fish,g.no)}</strong><div class="gauge" aria-hidden="true"><i class="${g.fed>GOAL?'over':''}" style="width:${Math.min(100,g.fed/GOAL*100)}%"></i></div><p class="small">食べた餌 ${g.fed} / ${GOAL}${g.fed>=GOAL?'':''}</p></div>`:g.grown?`<div>${svg(g.grown.fish,g.grown.fed,150)}<strong>${who(g.grown.fish,g.grown.no)}が育成完了！</strong><p class="small">食べた餌 ${g.grown.fed} / ${GOAL}。次に育てるお魚を選んでください。</p></div>`:'<p>まず、育てるお魚を選んでください。</p>';
@@ -128,7 +129,7 @@ function draw(){
  if(canChoose(g))c+=`<div><p class="small" style="text-align:center;margin-bottom:6px">${g.no?'次に育てるお魚を選ぶ':'3種類から1匹選ぶ'}</p><div class="picks">${[1,2,3].map(m=>`<button data-pick="${m}" ${end?'disabled':''}>${svg(m,0,52)}${NAMES[m]}</button>`).join('')}</div></div>`;
  if(g.fish)c+=`<div class="row">${[1,2,3].map(n=>`<button class="primary" data-feed="${n}" ${end||!canFeed(g)?'disabled':''}>餌を${n}つあげる</button>`).join('')}</div>`;
  if(delayed(g.spec))c+=`<div><p class="small" style="margin-bottom:6px">サーバーに届いていない餌（2つまで）。届くタイミングは、自分で決められます。</p>${g.inbox.map(r=>`<div class="mail" style="margin-bottom:6px"><span>${who(r.fish,r.no)}への餌 ${r.n}つ</span><button data-recv="${r.id}" ${end?'disabled':''}>届ける</button></div>`).join('')||'<p class="small">いまはありません。</p>'}</div>`;
- c+=`<div class="row">${DEMO[g.spec]?`<button data-demo ${playing?'disabled':''}>${g.spec==='4'?'仕様3の穴を、もう一度試す':'穴が起きる手順を見る'}</button>`:''}<button data-reset>最初から</button></div>`;
+ c+=`<div class="row">${DEMO[g.spec]?`<button data-demo ${playing?'disabled':''}>${g.spec==='5'||g.spec==='2'?`仕様${g.spec-1}の穴を、もう一度試す`:'穴が起きる手順を見る'}</button>`:''}<button data-reset>最初から</button></div>`;
  $('controls').innerHTML=c;$('rules').innerHTML=rules(g.spec);
  $('log').innerHTML=g.log.map(l=>`<li class="${l.bad?'bad':''}">${l.t}</li>`).join('')||'<li>まだ何も起きていません。</li>';
 }

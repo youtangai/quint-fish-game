@@ -1,5 +1,5 @@
 module step4 {
-  // 仕様 4: 餌に「何匹めか」を付けて送る。あげた魚がもういなければ、エラーにする。
+  // 仕様 4: 届いたときに魚が選ばれていなければ、「魚が選ばれていない」エラーにする。
   pure val FISHES = Set(1, 2, 3)    // 選べるお魚の種類
   pure val GOAL = 20                // 育成完了までに食べる餌
   pure def min(a, b) = if (a < b) a else b
@@ -32,7 +32,7 @@ module step4 {
   }
   // 餌がサーバーに届く
   action receive(r) = {
-    val error = fish == 0 or r.no != no  // 魚が選ばれていないか、あげた魚ではない
+    val error = fish == 0           // 魚が選ばれていない
     val eats = fish != 0 and not(error)
     val total = min(GOAL, fed + r.n)
     val done = eats and total >= GOAL

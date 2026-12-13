@@ -23,7 +23,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:720px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .side{display:grid;gap:16px}
-.stage{min-height:220px;display:grid;place-items:center;text-align:center}
+.stage{height:310px;display:grid;place-items:center;text-align:center}
 .stage svg{transition:width .35s,height .35s;display:block;margin:0 auto}
 .picks,.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .picks button{display:grid;justify-items:center;width:112px;padding:10px}
@@ -37,6 +37,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .banner span{display:block;font-weight:400;color:var(--ink)}
 ol,ul{margin:0;padding-left:1.3em}
 li.new{font-weight:700;color:var(--ok)}
+#banner{min-height:98px}@media(max-width:720px){#banner{min-height:124px}}
+button{touch-action:manipulation}
 #log{list-style:none;padding:0;font-size:.88rem;max-height:210px;overflow:auto}
 #log li{border-bottom:1px dashed var(--line);padding:4px 0}
 #log li.bad{color:var(--hole);font-weight:700}
@@ -115,11 +117,12 @@ function draw(){
  const end=!!g.hole||playing||over(g);
  $('stage').innerHTML=g.fish?`<div>${svg(g.fish,g.fed,96+Math.min(g.fed,GOAL+2)*5)}<strong>${who(g.fish,g.no)}</strong><div class="gauge" aria-hidden="true"><i class="${g.fed>GOAL?'over':''}" style="width:${Math.min(100,g.fed/GOAL*100)}%"></i></div><p class="small">食べた餌 ${g.fed} / ${GOAL}${g.fed>=GOAL?'':''}</p></div>`:g.grown?`<div>${svg(g.grown.fish,g.grown.fed,150)}<strong>${who(g.grown.fish,g.grown.no)}が育成完了！</strong><p class="small">食べた餌 ${g.grown.fed} / ${GOAL}。次に育てるお魚を選んでください。</p></div>`:'<p>まず、育てるお魚を選んでください。</p>';
  let c='';
+ c+=`<div class="row">${[1,2,3].map(n=>`<button class="primary" data-feed="${n}" ${end||!canFeed(g,n)?'disabled':''}>餌を${n}つあげる</button>`).join('')}</div>`;
  if(canChoose(g))c+=`<div><p class="small" style="text-align:center;margin-bottom:6px">${g.no?'次に育てるお魚を選ぶ':'3種類から1匹選ぶ'}</p><div class="picks">${[1,2,3].map(m=>`<button data-pick="${m}" ${end?'disabled':''}>${svg(m,0,52)}${NAMES[m]}</button>`).join('')}</div></div>`;
- if(g.fish)c+=`<div class="row">${[1,2,3].map(n=>`<button class="primary" data-feed="${n}" ${end||!canFeed(g,n)?'disabled':''}>餌を${n}つあげる</button>`).join('')}</div>`;
  if(stocked(g.spec))c=`<p style="text-align:center">持っている餌 <strong style="font-size:1.3rem${g.food<0?';color:var(--hole)':''}">${g.food}</strong> 個</p>`+c;
  c+=`<div class="row">${DEMO[g.spec]?`<button data-demo ${playing?'disabled':''}>${g.spec==='4'||g.spec==='2'?`仕様${g.spec-1}の穴を、もう一度試す`:'穴が起きる手順を見る'}</button>`:''}<button data-reset>最初から</button></div>`;
- $('controls').innerHTML=c;$('rules').innerHTML=rules(g.spec);
+ const f=document.activeElement&&document.activeElement.dataset.feed;
+ $('controls').innerHTML=c;if(f){const b=$('controls').querySelector(`[data-feed="${f}"]`);if(b)b.focus()}$('rules').innerHTML=rules(g.spec);
  $('log').innerHTML=g.log.map(l=>`<li class="${l.bad?'bad':''}">${l.t}</li>`).join('')||'<li>まだ何も起きていません。</li>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;

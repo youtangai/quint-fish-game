@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>お魚育成ゲームで、仕様の穴を探す</title>
+<title>お魚育成ゲームで、仕様の落とし穴を探す</title>
 <style>
 :root{--bg:#f4f1ea;--card:#fffdf8;--ink:#2b2a33;--sub:#6b6875;--line:#ddd7ca;--main:#4b5fc9;--hole:#b3264f;--holebg:#ffe3ec;--ok:#1f6b3a;--okbg:#dff5e5}
 *{box-sizing:border-box}
@@ -47,8 +47,8 @@ button{touch-action:manipulation}
 </head>
 <body>
 <main>
-<h1>お魚育成ゲームで、仕様の穴を探す</h1>
-<p class="lead">仕様を1つずつ切り替えて遊べます。穴を自分で起こしてみてください。</p>
+<h1>お魚育成ゲームで、仕様の落とし穴を探す</h1>
+<p class="lead">仕様を1つずつ切り替えて遊べます。仕様の落とし穴を、自分で見つけてみてください。</p>
 <div class="tabs" id="tabs" role="group" aria-label="仕様の切り替え"></div>
 <div id="banner" role="status" aria-live="polite"></div>
 <div class="grid">
@@ -82,7 +82,7 @@ function feed(g,n){g.short=false;
     if(total>GOAL){g.hole='over';say(g,`必要な量は${GOAL}なのに、${total}食べた`,true)}}
   if(stocked(g.spec)&&g.food<0){g.hole='minus';say(g,`持っている餌が、${g.food}個になった`,true)}
 }
-// 穴を起こす手順。cN: N番を選ぶ、fN: 餌をN個あげる
+// 仕様の落とし穴を起こす手順。cN: N番を選ぶ、fN: 餌をN個あげる
 const F=n=>Array(n).fill('f3').join(' '),LONG=`c1 ${F(7)} c2 ${F(6)} f3`;
 const DEMO={'1':`c1 ${F(7)}`,'2':`c1 ${F(7)}`,'3':LONG,'4':LONG};
 function play(g,op){const n=+op[1];if(op[0]==='c')choose(g,n);else feed(g,n)}
@@ -113,14 +113,14 @@ function demo(){stop();g=fresh(g.spec);playing=true;const ops=DEMO[g.spec].split
 function draw(){
  $('tabs').innerHTML=SPECS.map(s=>`<button data-spec="${s}" aria-pressed="${s===g.spec}">${LABEL[s]}</button>`).join('');
  const h=HOLE[g.hole],ok=playing?null:g.spec==='4'&&g.short?'足りない餌はあげられず、マイナスになりませんでした。':g.spec==='2'&&g.grown?'20ちょうどで育成完了しました。余った餌があれば、食べずに失われます。':null;
- $('banner').innerHTML=h?`<div class="banner hole">穴が見つかりました：${h[0]}<span>${h[1]}</span></div>`:over(g)&&!playing?`<div class="banner err">餌を使い切りました。ゲーム終了です<span>${g.no-(g.fish?1:0)}匹を育成完了しました。</span></div>`:ok?`<div class="banner ok">穴は起きませんでした<span>${ok}</span></div>`:`<div class="banner" style="background:#eef0fb;font-weight:400">${HINT[g.spec]}</div>`;
+ $('banner').innerHTML=h?`<div class="banner hole">仕様の落とし穴が見つかりました：${h[0]}<span>${h[1]}</span></div>`:over(g)&&!playing?`<div class="banner err">餌を使い切りました。ゲーム終了です<span>${g.no-(g.fish?1:0)}匹を育成完了しました。</span></div>`:ok?`<div class="banner ok">仕様の落とし穴は見つかりませんでした<span>${ok}</span></div>`:`<div class="banner" style="background:#eef0fb;font-weight:400">${HINT[g.spec]}</div>`;
  const end=!!g.hole||playing||over(g);
  $('stage').innerHTML=g.fish?`<div>${svg(g.fish,g.fed,96+Math.min(g.fed,GOAL+2)*5)}<strong>${who(g.fish,g.no)}</strong><div class="gauge" aria-hidden="true"><i class="${g.fed>GOAL?'over':''}" style="width:${Math.min(100,g.fed/GOAL*100)}%"></i></div><p class="small">食べた餌 ${g.fed} / ${GOAL}${g.fed>=GOAL?'':''}</p></div>`:g.grown?`<div>${svg(g.grown.fish,g.grown.fed,150)}<strong>${who(g.grown.fish,g.grown.no)}が育成完了！</strong><p class="small">食べた餌 ${g.grown.fed} / ${GOAL}。次に育てるお魚を選んでください。</p></div>`:'<p>まず、育てるお魚を選んでください。</p>';
  let c='';
  c+=`<div class="row">${[1,2,3].map(n=>`<button class="primary" data-feed="${n}" ${end||!canFeed(g,n)?'disabled':''}>餌を${n}つあげる</button>`).join('')}</div>`;
  if(canChoose(g))c+=`<div><p class="small" style="text-align:center;margin-bottom:6px">${g.no?'次に育てるお魚を選ぶ':'3種類から1匹選ぶ'}</p><div class="picks">${[1,2,3].map(m=>`<button data-pick="${m}" ${end?'disabled':''}>${svg(m,0,52)}${NAMES[m]}</button>`).join('')}</div></div>`;
  if(stocked(g.spec))c=`<p style="text-align:center">持っている餌 <strong style="font-size:1.3rem${g.food<0?';color:var(--hole)':''}">${g.food}</strong> 個</p>`+c;
- c+=`<div class="row">${DEMO[g.spec]?`<button data-demo ${playing?'disabled':''}>${g.spec==='4'||g.spec==='2'?`仕様${g.spec-1}の穴を、もう一度試す`:'穴が起きる手順を見る'}</button>`:''}<button data-reset>最初から</button></div>`;
+ c+=`<div class="row">${DEMO[g.spec]?`<button data-demo ${playing?'disabled':''}>${g.spec==='4'||g.spec==='2'?`仕様${g.spec-1}と同じ手順を試す`:'仕様の落とし穴が起きる手順を見る'}</button>`:''}<button data-reset>最初から</button></div>`;
  const f=document.activeElement&&document.activeElement.dataset.feed;
  $('controls').innerHTML=c;if(f){const b=$('controls').querySelector(`[data-feed="${f}"]`);if(b)b.focus()}$('rules').innerHTML=rules(g.spec);
  $('log').innerHTML=g.log.map(l=>`<li class="${l.bad?'bad':''}">${l.t}</li>`).join('')||'<li>まだ何も起きていません。</li>';

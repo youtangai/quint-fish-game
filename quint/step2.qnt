@@ -10,26 +10,25 @@ module step2 {
 
   var fish: int                     // いま育てている種類(0 は、選択画面)
   var no: int                       // 何匹めの個体か
-  var fed: int                      // その個体が食べた餌
-  var grown: int                    // 最後に育成完了した個体が食べた餌
+  var fed: int                      // いまの個体が食べた餌。次を選ぶと 0 に戻る
   var inbox: Set[Request]           // まだ届いていない餌
   var result: str                   // 最後に届いた餌がどうなったか
 
-  action init = all { fish' = 0, no' = 0, fed' = 0, grown' = 0, inbox' = Set(), result' = "まだ届いていない" }
+  action init = all { fish' = 0, no' = 0, fed' = 0, inbox' = Set(), result' = "まだ届いていない" }
 
   // 3 種類から 1 匹選ぶ。毎回、新しい個体として登場する
   action choose(f) = all {
     fish == 0,
     no < 4,                         // 調べる範囲を区切る: 4 匹めまで
     fish' = f, no' = no + 1, fed' = 0,
-    grown' = grown, inbox' = inbox, result' = result,
+    inbox' = inbox, result' = result,
   }
   // 画面で餌をあげる。まだ届いていない
   action tapFeed(n) = all {
     fish != 0,
     inbox.size() < 2,               // 調べる範囲を区切る: 届いていない餌は 2 つまで
     inbox' = inbox.union(Set({ id: if (inbox.exists(r => r.id == 1)) 2 else 1, no: no, n: n })),
-    fish' = fish, no' = no, fed' = fed, grown' = grown, result' = result,
+    fish' = fish, no' = no, fed' = fed, result' = result,
   }
   // 餌がサーバーに届く
   action receive(r) = {
@@ -40,8 +39,7 @@ module step2 {
     all {
       inbox' = inbox.exclude(Set(r)),
       fish' = if (done) 0 else fish,
-      fed' = if (done) 0 else if (eats) total else fed,
-      grown' = if (done) total else grown,
+      fed' = if (eats) total else fed,
       result' = if (error) "エラー"
         else if (fish == 0) "食べる魚がいない"
         else if (r.no != no) "別の魚が食べた"
@@ -57,9 +55,9 @@ module step2 {
   }
 
   // 育成完了に要る量より、多くは食べない
-  val notOverfed = grown <= GOAL
+  val notOverfed = fed <= GOAL
   // 届いた餌は、あげた魚が食べるか、エラーになる
   val rightEater = result != "食べる魚がいない" and result != "別の魚が食べた"
   // わざと破らせて、育成完了までたどり着けることを確かめる
-  val neverGrown = grown == 0
+  val neverGrown = fed < GOAL
 }

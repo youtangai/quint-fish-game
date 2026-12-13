@@ -63,7 +63,7 @@ li.new{font-weight:700;color:var(--ok)}
 <script>
 // ---- ゲームの決まり（Quint のモデルと同じ） ----
 const GOAL=20, NAMES=['','キンギョ','メダカ','グッピー'];
-const FOOD=100,SPECS=['1','2','3','4'];
+const FOOD=40,SPECS=['1','2','3','4'];
 const stocked=s=>s>='3';
 const fresh=spec=>({spec,fish:0,no:0,fed:0,food:FOOD,grown:null,hole:null,short:false,log:[]});
 const who=(f,no)=>`${NAMES[f]}（${no}匹め）`;
@@ -81,7 +81,7 @@ function feed(g,n){g.short=false;
   if(stocked(g.spec)&&g.food<0){g.hole='minus';say(g,`持っている餌が、${g.food}個になった`,true)}
 }
 // 穴を起こす手順。cN: N番を選ぶ、fN: 餌をN個あげる
-const F=n=>Array(n).fill('f3').join(' '),LONG=`c1 ${F(7)} c2 ${F(7)} c3 ${F(7)} c1 ${F(7)} c2 ${F(5)} f3`;
+const F=n=>Array(n).fill('f3').join(' '),LONG=`c1 ${F(7)} c2 ${F(6)} f3`;
 const DEMO={'1':`c1 ${F(7)}`,'2':`c1 ${F(7)}`,'3':LONG,'4':LONG};
 function play(g,op){const n=+op[1];if(op[0]==='c')choose(g,n);else feed(g,n)}
 if(typeof module!=='undefined')module.exports={fresh,choose,feed,play,canChoose,canFeed,DEMO,SPECS,GOAL,FOOD};
@@ -92,7 +92,7 @@ const $=id=>document.getElementById(id);
 const LABEL={'1':'仕様1','2':'仕様2','3':'仕様3','4':'仕様4（完成）'};
 const HOLE={over:['必要な量より多く食べてしまった','必要以上に餌をあげた場合にどうするかを、仕様に書いていませんでした。'],
  minus:['持っている餌がマイナスになった','餌が足りないときにどうするかを、仕様に書いていませんでした。']};
-const HINT={'1':'餌をあげ続けて、育成完了の近くで3つあげてみてください。','2':'仕様1と同じことをしても、20を超えて食べません。','3':'餌を使い切るまで育ててみてください。長いので、下のボタンで手順を再生することもできます。','4':'仕様3と同じことをしても、持っている数より多くはあげられません。'};
+const HINT={'1':'餌をあげ続けて、育成完了の近くで3つあげてみてください。','2':'仕様1と同じことをしても、20を超えて食べません。','3':'餌を使い切るまで育てて、最後に残りより多くあげてみてください。','4':'仕様3と同じことをしても、持っている数より多くはあげられません。'};
 function rules(s){const n=+s,r=[['3種類から1匹選ぶ。毎回、新しい個体として登場する。',1],['餌は1回に3つまであげられる。',1],[`餌を${GOAL}食べると、育成完了。すぐ選択画面に移る。`,1],['同じ種類を何度選んでもよい。',1]];
  if(n>=2)r.push(['食べるのは、育成完了まで。余った餌は失われる。',2]);
  if(n>=3)r.push([`餌は最初に${FOOD}個持っていて、あげるたびに減る。`,3]);

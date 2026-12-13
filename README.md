@@ -13,7 +13,7 @@ Node.js が必要です。`verify` には Java も必要です。
 ```sh
 # 壊す（手順をランダムに試す）
 npx @informalsystems/quint@0.35.0 run quint/step1.qnt --invariant=notOverfed
-npx @informalsystems/quint@0.35.0 run quint/step3.qnt --invariant=notNegative --max-steps=100
+npx @informalsystems/quint@0.35.0 run quint/step3.qnt --invariant=notNegative
 
 # 確かめる（起こりうる状態をすべて調べる）
 npx @informalsystems/quint@0.35.0 verify quint/step2.qnt --invariant=notOverfed --backend=tlc

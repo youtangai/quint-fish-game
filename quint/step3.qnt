@@ -1,8 +1,8 @@
 module step3 {
-  // 仕様 3: 餌は最初に 100 個持っていて、あげるたびに減る。
+  // 仕様 3: 餌は最初に 40 個持っていて、あげるたびに減る。
   pure val FISHES = Set(1, 2, 3)    // 選べるお魚の種類
   pure val GOAL = 20                // 育成完了までに食べる餌
-  pure val FOOD = 100               // 最初に持っている餌
+  pure val FOOD = 40                // 最初に持っている餌
   pure def min(a, b) = if (a < b) a else b
 
   var fish: int                     // いま育てている種類(0 は、選択画面)
